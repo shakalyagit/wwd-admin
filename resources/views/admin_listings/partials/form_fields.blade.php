@@ -11,9 +11,32 @@
         <div class="row g-3">
             <div class="col-md-6">
                 <label class="form-label" for="business_website">Website <span class="text-danger">*</span></label>
-                <input type="text" class="form-control @error('business_website') is-invalid @enderror" id="business_website" name="business_website"
-                    value="{{ $val('business_website') }}" placeholder="https://example.com" autocomplete="off" required>
+                <div class="input-group has-validation">
+                    <input type="text" class="form-control @error('business_website') is-invalid @enderror" id="business_website" name="business_website"
+                        value="{{ $val('business_website') }}" placeholder="https://example.com" autocomplete="off" required>
+                    <a class="btn btn-light border website-visit" id="websiteVisit" href="#" target="_blank" rel="noopener noreferrer"
+                        title="Open the website in a new tab"><i class="bi bi-box-arrow-up-right"></i> Visit</a>
+                </div>
                 <div class="form-text">Only the domain is kept, e.g. https://example.com</div>
+                <script>
+                    // "Visit" opens whatever is typed in the Website field, in a new tab
+                    (function() {
+                        const input = document.getElementById('business_website');
+                        const link = document.getElementById('websiteVisit');
+                        function sync() {
+                            let url = input.value.trim();
+                            if (url && !/^https?:\/\//i.test(url)) {
+                                url = 'https://' + url;
+                            }
+                            const ok = /^https?:\/\/[^\s\/]+\.[^\s\/]+/i.test(url);
+                            link.href = ok ? url : '#';
+                            link.classList.toggle('disabled', !ok);
+                            link.setAttribute('aria-disabled', ok ? 'false' : 'true');
+                        }
+                        input.addEventListener('input', sync);
+                        sync();
+                    })();
+                </script>
                 @error('business_website')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                 <div class="dup-hint" data-for="website" hidden></div>
             </div>

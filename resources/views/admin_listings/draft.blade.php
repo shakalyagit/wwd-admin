@@ -16,6 +16,10 @@
         </p>
     </div>
     <div class="d-flex gap-2">
+        @if ($draft->business_website)
+        <a href="{{ preg_match('#^https?://#i', $draft->business_website) ? $draft->business_website : 'https://' . $draft->business_website }}"
+            target="_blank" rel="noopener noreferrer" class="btn btn-light text-nowrap"><i class="bi bi-box-arrow-up-right"></i> Visit website</a>
+        @endif
         <a href="{{ route('listing_import', ['status' => $draft->status]) }}" class="btn btn-light text-nowrap"><i class="bi bi-arrow-left"></i> Back to list</a>
         @if ($next_id)
         <a href="{{ route('listing_draft', encrypt($next_id)) }}" class="btn btn-light text-nowrap">Next <i class="bi bi-chevron-right"></i></a>
