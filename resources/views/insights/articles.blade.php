@@ -1,7 +1,7 @@
 @extends('layouts.main')
 @section('content')
 @php
-    $tz = config('services.wwd.admin_timezone', 'UTC');
+    $tz = config('insights.admin_timezone', 'UTC');
     $filters = ['' => 'All', 'live' => 'Live', 'scheduled' => 'Scheduled', 'draft' => 'Drafts', 'archived' => 'Archived'];
     $current = request('status', '');
 @endphp
@@ -72,7 +72,7 @@
                         </td>
                         <td class="fs-10">{{ optional($article->topic)->name ?? '–' }}</td>
                         <td class="fs-10">{{ optional($article->author)->name ?? '–' }}</td>
-                        <td>{!! insight_status_badge($state) !!}</td>
+                        <td>{!! \App\Helpers\InsightLinks::status_badge($state) !!}</td>
                         <td class="fs-10 text-nowrap">{{ $article->published_at ? $article->published_at->copy()->setTimezone($tz)->format('j M Y, H:i') : '–' }}</td>
                         <td class="fs-10 text-nowrap">{{ $article->updated_at ? $article->updated_at->copy()->setTimezone($tz)->format('j M Y, H:i') : '–' }}</td>
                         <td class="text-nowrap text-end">

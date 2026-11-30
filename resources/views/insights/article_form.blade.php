@@ -6,15 +6,15 @@
     $action = $is_new ? route('insight_article_store') : route('edit_insight_article_action', encrypt($article->article_id));
     $image = $article->image;
     $limit_mb = max(1, round($upload_limit / 1024));
-    $site_base = rtrim(insight_site_url('insights'), '/') . '/';
-    $tz = config('services.wwd.admin_timezone', 'UTC');
+    $site_base = rtrim(\App\Helpers\InsightLinks::site_url('insights'), '/') . '/';
+    $tz = config('insights.admin_timezone', 'UTC');
 @endphp
 <div class="content-header">
     <div>
         <div class="page-breadcrumb">
             <a href="{{ route('insight_articles') }}"><i class="bi bi-arrow-left"></i> Insights articles</a>
         </div>
-        <h5>{{ $is_new ? 'New article' : $article->title }} @unless ($is_new) {!! insight_status_badge($state) !!} @endunless</h5>
+        <h5>{{ $is_new ? 'New article' : $article->title }} @unless ($is_new) {!! \App\Helpers\InsightLinks::status_badge($state) !!} @endunless</h5>
         <p class="page-subtitle">
             @if ($is_new)
                 Write and save as a draft. Publish now, or pick a date and time to publish it later.

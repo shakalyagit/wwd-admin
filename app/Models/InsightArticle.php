@@ -76,6 +76,6 @@ class InsightArticle extends Model
     /** The article's address on the public site. */
     public function public_url(): string
     {
-        return insight_site_url('insights/' . $this->slug);
+        return \App\Helpers\InsightLinks::site_url('insights/' . $this->slug);
     }
 }

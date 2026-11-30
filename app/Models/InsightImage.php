@@ -36,7 +36,7 @@ class InsightImage extends Model
                 break;
             }
         }
-        return insight_upload_url($this->file_name . '-' . $pick . '.' . $ext);
+        return \App\Helpers\InsightLinks::upload_url($this->file_name . '-' . $pick . '.' . $ext);
     }
 
     /** Every file this image uses on the shared disk (relative to the disk root). */

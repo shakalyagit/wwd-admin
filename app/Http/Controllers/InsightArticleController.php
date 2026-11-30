@@ -248,9 +248,9 @@ class InsightArticleController extends Controller
         // Tell IndexNow when a public address appeared, changed or went away.
         $is_live = $article->is_live();
         if ($is_live || $was_live) {
-            $urls = [$article->public_url(), insight_site_url('insights')];
+            $urls = [$article->public_url(), \App\Helpers\InsightLinks::site_url('insights')];
             if ($old_slug && $old_slug !== $article->slug) {
-                $urls[] = insight_site_url('insights/' . $old_slug);
+                $urls[] = \App\Helpers\InsightLinks::site_url('insights/' . $old_slug);
             }
             InsightLinks::indexnow($urls);
         }
@@ -300,9 +300,9 @@ class InsightArticleController extends Controller
             'publish_at.date_format'  => 'Choose a date and time.',
         ], InsightImages::messages('image')));
 
-        $body = InsightContent::clean($request->input('body_html'), insight_upload_url(''));
+        $body = InsightContent::clean($request->input('body_html'), \App\Helpers\InsightLinks::upload_url(''));
         $text = InsightContent::text($body);
-        $tz = config('services.wwd.admin_timezone', 'UTC');
+        $tz = config('insights.admin_timezone', 'UTC');
         $publish_at = $request->filled('publish_at') ? Carbon::createFromFormat('Y-m-d\TH:i', $request->input('publish_at'), $tz)->utc() : null;
 
         if ($intent === 'publish') {
@@ -424,12 +424,12 @@ class InsightArticleController extends Controller
 
     private function local($date): Carbon
     {
-        return Carbon::parse($date)->setTimezone(config('services.wwd.admin_timezone', 'UTC'));
+        return Carbon::parse($date)->setTimezone(config('insights.admin_timezone', 'UTC'));
     }
 
     private function tz_label(): string
     {
-        $tz = config('services.wwd.admin_timezone', 'UTC');
+        $tz = config('insights.admin_timezone', 'UTC');
         return $tz === 'Asia/Kolkata' ? 'India time' : $tz;
     }
 
