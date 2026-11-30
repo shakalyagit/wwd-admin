@@ -19,6 +19,11 @@
             ['Notifications', 'notifications', 'bi-bell', ['notification*']],
             ['Email templates', 'email_templates', 'bi-envelope-paper', ['email-templates', 'add-email-template', 'edit-email-template/*', 'email-layout']],
         ],
+        'Insights' => [
+            ['Articles', 'insight_articles', 'bi-journal-richtext', ['insights/articles', 'insights/add-article', 'insights/edit-article/*']],
+            ['Topics', 'insight_topics', 'bi-bookmarks', ['insights/topics', 'insights/add-topic', 'insights/edit-topic/*']],
+            ['Authors', 'insight_authors', 'bi-person-badge', ['insights/authors', 'insights/add-author', 'insights/edit-author/*']],
+        ],
         'Public site' => [
             ['Home banners', 'banners', 'bi-images', ['banners', 'add-banner', 'edit-banner/*']],
             ['Settings', 'settings', 'bi-gear', ['settings']],

@@ -6,6 +6,9 @@ use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\EmailTemplateController;
 use App\Http\Controllers\BannerController;
+use App\Http\Controllers\InsightArticleController;
+use App\Http\Controllers\InsightAuthorController;
+use App\Http\Controllers\InsightTopicController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ReviewController;
@@ -110,6 +113,28 @@ Route::group(['middleware' => 'auth'], function () {
     Route::post('edit-banner-action/{id}', [BannerController::class, 'edit_banner_action'])->name('edit_banner_action');
     Route::post('/banner-status/{id}', [BannerController::class, 'banner_status'])->name('banner_status');
     Route::post('/delete-banner/{id}', [BannerController::class, 'delete_banner'])->name('delete_banner');
+
+    // WWD Insights: articles, topics and authors for /insights on the public site. Tables insight_*, images in wwdbucket/insights/
+    Route::get('insights/articles', [InsightArticleController::class, 'insight_articles'])->name('insight_articles');
+    Route::get('insights/add-article', [InsightArticleController::class, 'insight_article_create'])->name('insight_article_create');
+    Route::post('insights/add-article-action', [InsightArticleController::class, 'insight_article_store'])->name('insight_article_store');
+    Route::get('insights/edit-article/{id}', [InsightArticleController::class, 'edit_insight_article'])->name('edit_insight_article');
+    Route::post('insights/edit-article-action/{id}', [InsightArticleController::class, 'edit_insight_article_action'])->name('edit_insight_article_action');
+    Route::post('insights/restore-article/{id}/{revision_id}', [InsightArticleController::class, 'insight_article_restore'])->name('insight_article_restore');
+    Route::post('insights/delete-article/{id}', [InsightArticleController::class, 'delete_insight_article'])->name('delete_insight_article');
+    Route::post('insights/image-upload', [InsightArticleController::class, 'insight_image_upload'])->middleware('throttle:60,1')->name('insight_image_upload');
+    Route::get('insights/topics', [InsightTopicController::class, 'insight_topics'])->name('insight_topics');
+    Route::get('insights/add-topic', [InsightTopicController::class, 'insight_topic_create'])->name('insight_topic_create');
+    Route::post('insights/add-topic-action', [InsightTopicController::class, 'insight_topic_store'])->name('insight_topic_store');
+    Route::get('insights/edit-topic/{id}', [InsightTopicController::class, 'edit_insight_topic'])->name('edit_insight_topic');
+    Route::post('insights/edit-topic-action/{id}', [InsightTopicController::class, 'edit_insight_topic_action'])->name('edit_insight_topic_action');
+    Route::post('insights/delete-topic/{id}', [InsightTopicController::class, 'delete_insight_topic'])->name('delete_insight_topic');
+    Route::get('insights/authors', [InsightAuthorController::class, 'insight_authors'])->name('insight_authors');
+    Route::get('insights/add-author', [InsightAuthorController::class, 'insight_author_create'])->name('insight_author_create');
+    Route::post('insights/add-author-action', [InsightAuthorController::class, 'insight_author_store'])->name('insight_author_store');
+    Route::get('insights/edit-author/{id}', [InsightAuthorController::class, 'edit_insight_author'])->name('edit_insight_author');
+    Route::post('insights/edit-author-action/{id}', [InsightAuthorController::class, 'edit_insight_author_action'])->name('edit_insight_author_action');
+    Route::post('insights/delete-author/{id}', [InsightAuthorController::class, 'delete_insight_author'])->name('delete_insight_author');
 });
 
 // Public email click tracking (no login): records the click, then forwards to the email's real link

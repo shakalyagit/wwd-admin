@@ -43,6 +43,14 @@ return [
         'tracking_url' => env('WWD_TRACKING_URL', env('APP_URL')),
         // Public listing page on the Listing site: listing_url . wwd_url (same setting as WWD Business), {{ListingURL}}
         'listing_url' => env('WWD_LISTING_URL', 'https://worldweb-directory.com/review/'),
+        // The public Listing site, for WWD Insights article links and previews (/insights/...)
+        'site_url' => env('WWD_SITE_URL', 'https://worldweb-directory.com'),
+        // Shared secret for article preview links; the same value goes in the Listing site's .env
+        'insights_preview_key' => env('INSIGHTS_PREVIEW_KEY'),
+        // IndexNow key (tells Bing about new and updated articles); the same value goes in the Listing site's .env
+        'indexnow_key' => env('INDEXNOW_KEY'),
+        // Publish dates are typed and shown in this time zone, and stored in UTC
+        'admin_timezone' => env('WWD_ADMIN_TIMEZONE', 'Asia/Kolkata'),
     ],
 
 

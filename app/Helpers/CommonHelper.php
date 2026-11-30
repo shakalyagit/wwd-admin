@@ -146,6 +146,41 @@ if (!function_exists('banner_image_url')) {
     }
 }
 
+if (!function_exists('insight_upload_url')) {
+    // Public URL of a WWD Insights image file (shared disk, insights/), a sibling of the logo folder like banners.
+    function insight_upload_url($file)
+    {
+        $base = preg_replace('#/logo/?$#', '', rtrim(config('filesystems.disks.shared.url'), '/'));
+        return $base . '/insights/' . rawurlencode($file);
+    }
+}
+
+if (!function_exists('insight_site_url')) {
+    // An address on the public Listing site, e.g. insight_site_url('insights/my-article').
+    function insight_site_url($path = '')
+    {
+        return rtrim(config('services.wwd.site_url'), '/') . '/' . ltrim($path, '/');
+    }
+}
+
+if (!function_exists('insight_status_badge')) {
+    // Badge for an article's public state (InsightArticle::public_state()).
+    function insight_status_badge($state)
+    {
+        $badges = [
+            'live'           => ['badge-subtle-success', 'Live'],
+            'scheduled'      => ['badge-subtle-info', 'Scheduled'],
+            'draft'          => ['badge-subtle-dark', 'Draft'],
+            'pending_review' => ['badge-subtle-warning', 'Waiting for review'],
+            'approved'       => ['badge-subtle-info', 'Approved'],
+            'rejected'       => ['badge-subtle-danger', 'Returned'],
+            'archived'       => ['badge-subtle-dark', 'Archived'],
+        ];
+        [$class, $label] = $badges[$state] ?? ['badge-subtle-dark', ucfirst((string) $state)];
+        return '<span class="badge rounded-pill ' . $class . '">' . e($label) . '</span>';
+    }
+}
+
 if (!function_exists('business_logo_thumb')) {
     // Logo thumbnail + business name. Falls back to an initial placeholder when there is
     // no logo or the image file is missing.
