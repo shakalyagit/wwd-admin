@@ -3325,3 +3325,59 @@ img.focus-right {
 .insight-pick .btn { display: inline-flex; align-items: center; gap: 6px; }
 .insight-swatch span { width: 16px; height: 16px; border-radius: 4px; border: 2px solid; display: inline-block; }
 .tox-tinymce { border-radius: var(--wwd-radius-sm) !important; }
+
+/* ---------- Business activity (lead signals) ---------- */
+.activity-group + .activity-group {
+    margin-top: 14px;
+}
+
+.activity-title {
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--wwd-text-2);
+    text-transform: uppercase;
+    letter-spacing: .03em;
+}
+
+.activity-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 8px;
+}
+
+.activity-item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 8px;
+    align-items: center;
+    padding: 8px 10px;
+    border: 1px solid var(--wwd-border);
+    border-radius: 8px;
+    background: var(--wwd-surface);
+}
+
+.activity-item i {
+    grid-row: span 2;
+    color: var(--wwd-text-3);
+}
+
+.activity-value {
+    font-weight: 600;
+    color: var(--wwd-text);
+    line-height: 1.2;
+}
+
+.activity-label {
+    font-size: 12px;
+    color: var(--wwd-text-3);
+}
+
+.activity-item.is-hot {
+    border-color: var(--wwd-red-100);
+    background: var(--wwd-red-50);
+}
+
+.activity-item.is-hot i {
+    color: var(--wwd-red-600);
+}

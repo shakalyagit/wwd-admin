@@ -95,7 +95,10 @@ class BusinessController extends Controller
         $profile = business_profile_score($edit_business, !empty($edit_business->file_path), $has_hours,
             $business_address && trim((string) $business_address->city) !== '');
 
-        return view('business.edit', compact('edit_business', 'edit_user', 'categories', 'parents', 'children', 'countries', 'business_address', 'ref_countries', 'hours', 'has_hours', 'times', 'profile'));
+        // Owner, visitor and email signals for the last 30 days (lead signals)
+        $activity = \App\Helpers\BusinessActivity::summary($business);
+
+        return view('business.edit', compact('edit_business', 'edit_user', 'categories', 'parents', 'children', 'countries', 'business_address', 'ref_countries', 'hours', 'has_hours', 'times', 'profile', 'activity'));
     }
 
     public function edit_business_action(Request $request)

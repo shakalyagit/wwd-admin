@@ -63,6 +63,11 @@ Admin panel for **World Web Directory (WWD)**, a business listing directory. Adm
 ## Profile score
 - `business_profile_score($business, $has_logo, $has_hours, $has_address)` in `CommonHelper.php` is the single source of the 100-point score + colour band (green = submitted + owner verified + logo uploaded, i.e. ready for admin approval; yellow = verified, no logo; red = not verified). Admin approval is not scored; `profile_score_badge()` renders the circle. The list's SQL band filter in `business_list_filter` must match it.
 
+## Lead signals (activity tracking)
+- `business_owner_events` (shared, written by WWD Business's `OwnerActivity` helper): `login`, `plan_view`, `pricing_view`, `upgrade_click`, `checkout_cancel`; `source` = the `?from=` tag of the button (e.g. `header`, `reviews_lock`). Times are **UTC** (WWD Business itself runs on Asia/Kolkata). Plan and upgrade events are only recorded for owners who aren't Featured.
+- `business_stats_daily` (shared, written by WWD Listing): impressions, profile views, website/phone/directions clicks per business per day.
+- `App\Helpers\BusinessActivity::summary($business, $days)` combines these with email clicks from `notification_logs`; the business page's **Activity** card uses it. Missing tables count as no activity. Next step: triggers (e.g. upgrade click without payment → follow-up) built on this summary.
+
 ## Workflow
 - Branches: work on `dev`, merge to `main` via PR. Short lowercase commit messages.
 - **Commits are authored as the repo owner's account (`shakalyagit`) only.** Never add `Co-Authored-By: Claude`, "Generated with Claude Code", or any AI attribution to commits or PR descriptions. Never change `user.name`/`user.email` or pass `--author` without being asked.

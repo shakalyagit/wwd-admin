@@ -272,6 +272,62 @@
                 </ul>
             </div>
         </div>
+        @php
+            $owner = $activity['owner'];
+            $visitors = $activity['visitors'];
+            $from_labels = ['header' => 'top bar "Go Featured"', 'menu' => 'account menu', 'dashboard' => 'dashboard', 'dashboard_tile' => 'dashboard plan tile',
+                'plan_top' => 'plan page', 'plan_card' => 'plan page', 'reviews_lock' => 'Reviews page', 'services_lock' => 'Services page', 'home' => 'home page', 'pricing' => 'pricing page'];
+            $activity_rows = [
+                ['Owner', [
+                    ['bi-box-arrow-in-right', 'Logins', $owner['logins'] ? $owner['logins'] . ' on ' . $owner['login_days'] . ' ' . Str::plural('day', $owner['login_days']) : '0', $owner['login_days'] >= 3],
+                    ['bi-credit-card', 'Plan page views', $owner['plan_views'] + $owner['pricing_views'], ($owner['plan_views'] + $owner['pricing_views']) >= 2],
+                    ['bi-star-fill', 'Upgrade clicks', $owner['upgrade_clicks'], $owner['upgrade_clicks'] > 0],
+                    ['bi-x-circle', 'PayPal cancelled', $owner['checkout_cancels'], false],
+                ], $activity['tracking']['owner']],
+                ['Visitors on WWD', [
+                    ['bi-eye', 'Profile views', number_format($visitors['views']), $visitors['views'] >= 50],
+                    ['bi-globe', 'Website clicks', $visitors['website_clicks'], $visitors['website_clicks'] >= 5],
+                    ['bi-telephone', 'Phone / directions', $visitors['phone_clicks'] + $visitors['direction_clicks'], ($visitors['phone_clicks'] + $visitors['direction_clicks']) >= 3],
+                    ['bi-list-ul', 'Shown in lists', number_format($visitors['impressions']), false],
+                ], $activity['tracking']['visitors']],
+                ['Emails', [
+                    ['bi-envelope', 'Sent', $activity['email']['sent'], false],
+                    ['bi-cursor', 'Button clicked', $activity['email']['clicked'], $activity['email']['clicked'] > 0],
+                ], true],
+            ];
+        @endphp
+        <div class="card mb-3">
+            <div class="card-header bg-300 d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Activity</h5>
+                <span class="small text-600">Last {{ $activity['days'] }} days</span>
+            </div>
+            <div class="card-body">
+                @if ($owner['last_upgrade_at'])
+                <div class="alert alert-warning py-2 small mb-3">
+                    <i class="bi bi-star-fill"></i> Clicked <strong>Upgrade</strong> {{ $owner['last_upgrade_at']->diffForHumans() }}{{ $owner['last_upgrade_from'] ? ' from the ' . ($from_labels[$owner['last_upgrade_from']] ?? $owner['last_upgrade_from']) : '' }}{{ $edit_business->pricing_id ? '.' : ', but isn\'t paying yet.' }}
+                </div>
+                @endif
+                @foreach ($activity_rows as [$group, $items, $tracked])
+                <div class="activity-group">
+                    <div class="activity-title">{{ $group }}
+                        @unless ($tracked)<span class="text-500 fw-normal">· not tracked yet</span>@endunless
+                    </div>
+                    <div class="activity-grid">
+                        @foreach ($items as [$icon, $label, $value, $hot])
+                        <div class="activity-item {{ $hot ? 'is-hot' : '' }}">
+                            <i class="bi {{ $icon }}"></i>
+                            <span class="activity-value">{{ $tracked ? $value : '–' }}</span>
+                            <span class="activity-label">{{ $label }}</span>
+                        </div>
+                        @endforeach
+                    </div>
+                </div>
+                @endforeach
+                <div class="small text-600 mt-2">
+                    Last login: {{ $activity['last_login'] ? \Illuminate\Support\Carbon::parse($activity['last_login'])->format('d M Y, h:i A') : 'never' }}
+                </div>
+            </div>
+        </div>
         <div class="card mb-3">
             <div class="card-header bg-300">
                 <h5 class="card-title">Other information</h5>
