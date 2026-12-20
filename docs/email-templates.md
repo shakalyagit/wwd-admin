@@ -69,5 +69,9 @@ Mail security scanners and bots are not counted.
 | `premium_welcome` | WWD Business | Upgraded to Premium | BusinessOwnerName, BusinessName, LoginURL, Amount |
 | `profile_action_needed` | WWD Admin (scheduler) | Profile hidden from searches | BusinessOwnerName, BusinessName, LoginURL |
 | `premium_promotion` (custom) | WWD Admin | Premium offer campaign | BusinessOwnerName, BusinessName, RegularPrice, OfferPrice, UpgradeURL |
+| `upgrade_followup` | WWD Admin (lead triggers) | Upgrade clicked / PayPal cancelled 1–7 days ago, still Free | BusinessOwnerName, BusinessName, PlanURL, UnsubscribeURL |
+| `featured_nudge` | WWD Admin (lead triggers) | Free owner logged in on 3+ days in the last 7 | BusinessOwnerName, BusinessName, PlanURL, UnsubscribeURL |
+| `listing_interest` | WWD Admin (lead triggers) | Unclaimed listing with 5+ views or a website/phone click in 7 days | BusinessName, Views, Clicks, Days, ClaimURL, ListingURL, UnsubscribeURL |
+| `monthly_performance` | WWD Admin (lead triggers) | Early each month, claimed Free owners with 10+ views last month | BusinessOwnerName, BusinessName, Month, Impressions, Views, WebsiteClicks, PhoneClicks, PlanURL, UnsubscribeURL |
 
 The up-to-date list, with sample values, is always in WWD Admin → Email templates.

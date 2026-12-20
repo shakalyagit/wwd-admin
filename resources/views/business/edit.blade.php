@@ -304,7 +304,7 @@
             <div class="card-body">
                 @if ($owner['last_upgrade_at'])
                 <div class="alert alert-warning py-2 small mb-3">
-                    <i class="bi bi-star-fill"></i> Clicked <strong>Upgrade</strong> {{ $owner['last_upgrade_at']->diffForHumans() }}{{ $owner['last_upgrade_from'] ? ' from the ' . ($from_labels[$owner['last_upgrade_from']] ?? $owner['last_upgrade_from']) : '' }}{{ $edit_business->pricing_id ? '.' : ', but isn\'t paying yet.' }}
+                    <i class="bi bi-star-fill"></i> Clicked <strong>Upgrade</strong> {{ $owner['last_upgrade_at']->diffForHumans() }}{{ $owner['last_upgrade_from'] ? ' from the ' . ($from_labels[$owner['last_upgrade_from']] ?? $owner['last_upgrade_from']) : '' }}{{ $edit_business->business_status === 'P' ? '.' : ', but isn\'t paying yet.' }}
                 </div>
                 @endif
                 @foreach ($activity_rows as [$group, $items, $tracked])

@@ -11,6 +11,7 @@
             ['Categories', 'category_count', 'bi-tags', ['category-count', 'category/*/businesses', 'add-category']],
         ],
         'Customers' => [
+            ['Leads', 'leads', 'bi-fire', ['leads']],
             ['Users', 'users', 'bi-people', ['users']],
             ['Reviews', 'reviews', 'bi-star', ['reviews']],
             ['Subscriptions', 'subscriptions', 'bi-credit-card', ['subscriptions', 'subscriptions/*']],

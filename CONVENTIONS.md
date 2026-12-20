@@ -66,7 +66,10 @@ Admin panel for **World Web Directory (WWD)**, a business listing directory. Adm
 ## Lead signals (activity tracking)
 - `business_owner_events` (shared, written by WWD Business's `OwnerActivity` helper): `login`, `plan_view`, `pricing_view`, `upgrade_click`, `checkout_cancel`; `source` = the `?from=` tag of the button (e.g. `header`, `reviews_lock`). Times are **UTC** (WWD Business itself runs on Asia/Kolkata). Plan and upgrade events are only recorded for owners who aren't Featured.
 - `business_stats_daily` (shared, written by WWD Listing): impressions, profile views, website/phone/directions clicks per business per day.
-- `App\Helpers\BusinessActivity::summary($business, $days)` combines these with email clicks from `notification_logs`; the business page's **Activity** card uses it. Missing tables count as no activity. Next step: triggers (e.g. upgrade click without payment → follow-up) built on this summary.
+- `App\Helpers\BusinessActivity::summary($business, $days)` combines these with email clicks from `notification_logs`; the business page's **Activity** card uses it. Missing tables count as no activity.
+- "Paying" = `businesses.business_status = 'P'` (Featured) or a PayPal subscription `ACTIVE`/`APPROVED` (as WWD Business's `business_plan_state`), not `pricing_id`.
+- `App\Helpers\LeadSignals` holds every lead rule and threshold (constants), shared by the **Leads** page (`LeadController`, bands hot / warm / interest; admin notes in `admin_lead_statuses`) and `notifications:lead-triggers` (`--dry-run`), which the daily `notifications:verification-reminders` runs last.
+- Lead emails = templates `upgrade_followup`, `listing_interest`, `featured_nudge`, `monthly_performance` (one per business per run in that priority; same email at most every 30 days; none within 3 days of any other email; monthly report step = `YYMM`). `{{PlanURL}}` = `services.wwd.plan_url` (`WWD_PLAN_URL`); its `?from=email_…` shows up as the plan view's source.
 
 ## Workflow
 - Branches: work on `dev`, merge to `main` via PR. Short lowercase commit messages.

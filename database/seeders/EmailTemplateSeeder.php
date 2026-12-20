@@ -21,6 +21,8 @@ class EmailTemplateSeeder extends Seeder
         $business = ['name' => 'BusinessName', 'sample' => 'Sunrise Bakery', 'description' => 'Business name'];
         $login = ['name' => 'LoginURL', 'sample' => 'https://biz.worldweb-directory.com/login', 'description' => 'WWD Business login page'];
         $user = ['name' => 'UserName', 'sample' => 'Priya Sharma', 'description' => 'Recipient full name'];
+        $plan = ['name' => 'PlanURL', 'sample' => 'https://biz.worldweb-directory.com/plan', 'description' => 'Owner\'s Plan & billing page on WWD Business'];
+        $unsubscribe = ['name' => 'UnsubscribeURL', 'sample' => 'https://webadmin.worldweb-directory.com/unsubscribe/123', 'description' => 'Stops all reminder emails for this business'];
 
         $templates = [
             [
@@ -291,6 +293,102 @@ class EmailTemplateSeeder extends Seeder
                     ['name' => 'UnsubscribeURL', 'sample' => 'https://webadmin.worldweb-directory.com/unsubscribe/123', 'description' => 'Stops all reminder emails for this business'],
                     self::LISTING_URL_VARIABLE],
                 'starts_at'       => now()->startOfDay(),
+            ],
+
+            // Lead triggers (notifications:lead-triggers, run by the daily cron). Benefits match WWD Business's pricing page.
+            [
+                'template_key'    => 'upgrade_followup',
+                'name'            => 'Lead: upgrade not finished',
+                'description'     => 'Sent once, a day after an owner clicked Upgrade (or cancelled at PayPal) without paying. At most every 30 days.',
+                'project'         => 'admin',
+                'trigger_type'    => 'scheduled',
+                'subject'         => 'Still thinking about Featured for {{BusinessName}}?',
+                'preheader'       => 'Nothing was charged. Here is what Featured adds to your listing.',
+                'header_title'    => 'Your Featured upgrade is waiting',
+                'header_subtitle' => 'Nothing was charged',
+                'body'            => '<p><strong>Hi {{BusinessOwnerName}},</strong></p>'
+                    . '<p>You started upgrading <strong>{{BusinessName}}</strong> to Featured but didn’t finish. No problem: nothing was charged and your listing stays on the Free plan.</p>'
+                    . '<h3 style="color:#dd3f3b;">What Featured adds</h3>'
+                    . '<ul><li>Priority placement in your category</li><li>A place in the homepage rotation</li><li>The verified business badge</li>'
+                    . '<li>Services with links to your website</li><li>Replies to your reviews, and reporting fake ones</li><li>A website link followed by search engines</li></ul>'
+                    . '<p>You can cancel any time from Plan &amp; billing. If something stopped you at checkout, just reply to this email and we’ll help.</p>',
+                'button_text'     => 'Finish my upgrade',
+                'button_url'      => '{{PlanURL}}?from=email_followup',
+                'footer_note'     => 'You’re receiving this because you have a business on WWD. <a href="{{UnsubscribeURL}}">Unsubscribe</a>',
+                'variables'       => [$owner, $business, $plan, $unsubscribe],
+            ],
+            [
+                'template_key'    => 'featured_nudge',
+                'name'            => 'Lead: active owner, see what Featured adds',
+                'description'     => 'Sent to Free owners who logged in on 3 or more days in the last week. At most every 30 days.',
+                'project'         => 'admin',
+                'trigger_type'    => 'scheduled',
+                'subject'         => 'Get more from {{BusinessName}} on WWD',
+                'preheader'       => 'You’re putting work into your listing. Featured helps more customers see it.',
+                'header_title'    => 'Thanks for keeping your listing up to date',
+                'header_subtitle' => 'Here’s how to get it seen by more customers',
+                'body'            => '<p><strong>Hi {{BusinessOwnerName}},</strong></p>'
+                    . '<p>We’ve noticed you’ve been busy with <strong>{{BusinessName}}</strong> on WWD lately. A complete, up-to-date listing already helps customers choose you.</p>'
+                    . '<p>If you’d like more of them to find you, Featured puts your listing first in your category and in the homepage rotation, adds the verified badge, and lets you list your services with links to your website and reply to reviews.</p>'
+                    . '<p>You can compare Free and Featured on your Plan &amp; billing page, and cancel Featured any time.</p>',
+                'button_text'     => 'See what Featured adds',
+                'button_url'      => '{{PlanURL}}?from=email_nudge',
+                'footer_note'     => 'You’re receiving this because you have a business on WWD. <a href="{{UnsubscribeURL}}">Unsubscribe</a>',
+                'variables'       => [$owner, $business, $plan, $unsubscribe],
+            ],
+            [
+                'template_key'    => 'listing_interest',
+                'name'            => 'Lead: visitors on an unclaimed listing',
+                'description'     => 'Sent to unclaimed listings that visitors viewed (5+ views) or clicked (website / phone) in the last 7 days. At most every 30 days.',
+                'project'         => 'admin',
+                'trigger_type'    => 'scheduled',
+                'subject'         => 'People are looking at {{BusinessName}} on WWD',
+                'preheader'       => '{{Views}} in the last {{Days}} days. Claim your listing to keep it up to date.',
+                'header_title'    => 'Customers are finding you on WWD',
+                'header_subtitle' => 'Claim your listing to make the most of it',
+                'body'            => '<p><strong>Hello,</strong></p>'
+                    . '<p>In the last {{Days}} days, the WWD listing of <strong>{{BusinessName}}</strong> had <strong>{{Views}}</strong> and <strong>{{Clicks}}</strong>.</p>'
+                    . '<p>The listing isn’t claimed yet. Claim it free to check that customers see the right details:</p>'
+                    . '<ul><li>Your logo, description and services</li><li>Address, phone number and opening hours</li><li>Replies to customer reviews</li></ul>'
+                    . '<p>Claiming takes a minute: we send a one-time code to this email address to confirm you own the business.</p>'
+                    . self::LISTING_LINK,
+                'button_text'     => 'Claim my business',
+                'button_url'      => '{{ClaimURL}}',
+                'footer_note'     => 'You’re receiving this because {{BusinessName}} is listed on WWD. <a href="{{UnsubscribeURL}}">Unsubscribe</a>',
+                'variables'       => [$owner, $business, $unsubscribe, self::LISTING_URL_VARIABLE,
+                    ['name' => 'ClaimURL', 'sample' => 'https://biz.worldweb-directory.com/claim-business', 'description' => 'Claim business page'],
+                    ['name' => 'Views', 'sample' => '23 profile views', 'description' => 'Profile views in the period, with the words'],
+                    ['name' => 'Clicks', 'sample' => '4 website or phone clicks', 'description' => 'Website, phone and directions clicks in the period, with the words'],
+                    ['name' => 'Days', 'sample' => '7', 'description' => 'Length of the period in days']],
+            ],
+            [
+                'template_key'    => 'monthly_performance',
+                'name'            => 'Lead: monthly listing report',
+                'description'     => 'Sent early each month to claimed Free owners whose listing had 10 or more views the month before.',
+                'project'         => 'admin',
+                'trigger_type'    => 'scheduled',
+                'subject'         => '{{BusinessName}} on WWD in {{Month}}: {{Views}} views',
+                'preheader'       => 'Your listing’s views and clicks last month.',
+                'header_title'    => 'Your listing in {{Month}}',
+                'header_subtitle' => 'How customers found {{BusinessName}} on WWD',
+                'body'            => '<p><strong>Hi {{BusinessOwnerName}},</strong></p>'
+                    . '<p>Here’s how <strong>{{BusinessName}}</strong> did on World Web Directory in {{Month}}:</p>'
+                    . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0; border-collapse:collapse;"><tr>'
+                    . '<td style="padding:12px; text-align:center; border:1px solid #eeeeee;"><div style="font-size:24px; font-weight:700; color:#dd3f3b;">{{Impressions}}</div><div style="font-size:12px; color:#666666;">times shown in lists</div></td>'
+                    . '<td style="padding:12px; text-align:center; border:1px solid #eeeeee;"><div style="font-size:24px; font-weight:700; color:#dd3f3b;">{{Views}}</div><div style="font-size:12px; color:#666666;">profile views</div></td>'
+                    . '<td style="padding:12px; text-align:center; border:1px solid #eeeeee;"><div style="font-size:24px; font-weight:700; color:#dd3f3b;">{{WebsiteClicks}}</div><div style="font-size:12px; color:#666666;">website clicks</div></td>'
+                    . '<td style="padding:12px; text-align:center; border:1px solid #eeeeee;"><div style="font-size:24px; font-weight:700; color:#dd3f3b;">{{PhoneClicks}}</div><div style="font-size:12px; color:#666666;">phone / directions</div></td>'
+                    . '</tr></table>'
+                    . '<p>Want more customers to find you? Featured listings come first in their category, rotate on the homepage and carry the verified badge.</p>',
+                'button_text'     => 'See what Featured adds',
+                'button_url'      => '{{PlanURL}}?from=email_report',
+                'footer_note'     => 'You’re receiving this monthly report because you have a business on WWD. <a href="{{UnsubscribeURL}}">Unsubscribe</a>',
+                'variables'       => [$owner, $business, $plan, $unsubscribe,
+                    ['name' => 'Month', 'sample' => 'November 2026', 'description' => 'Month of the report'],
+                    ['name' => 'Impressions', 'sample' => '1,240', 'description' => 'Times shown in category, search and home lists'],
+                    ['name' => 'Views', 'sample' => '86', 'description' => 'Profile views'],
+                    ['name' => 'WebsiteClicks', 'sample' => '12', 'description' => 'Website clicks'],
+                    ['name' => 'PhoneClicks', 'sample' => '5', 'description' => 'Phone and directions clicks']],
             ],
         ];
 

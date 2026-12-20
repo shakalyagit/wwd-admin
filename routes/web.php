@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\AdminListingController;
 use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\LeadController;
 use App\Http\Controllers\EmailTemplateController;
 use App\Http\Controllers\BannerController;
 use App\Http\Controllers\InsightArticleController;
@@ -59,6 +60,9 @@ Route::group(['middleware' => 'auth'], function () {
     Route::get('/users', [UserController::class, 'users'])->name('users');
     Route::post('/users-status-update', [UserController::class, 'users_status_update'])->name('users_status_update');
     Route::get('/reviews', [ReviewController::class, 'reviews'])->name('reviews');
+    // Leads: owners likely to buy Featured, and unclaimed listings with visitors (App\Helpers\LeadSignals)
+    Route::get('/leads', [LeadController::class, 'leads'])->name('leads');
+    Route::post('/lead-status-action', [LeadController::class, 'lead_status_action'])->name('lead_status_action');
 
     //Old Business Listing Route
     Route::get('old-business-list', [BusinessController::class, 'old_business_list'])->name('old_business_list');

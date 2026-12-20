@@ -24,6 +24,7 @@ class SendVerificationReminders extends Command
         $template = EmailTemplate::where('template_key', NotificationSender::VERIFICATION_REMINDER)->first();
         if (!$template || !$template->is_active) {
             $this->info('Verification reminder template is missing or inactive. Nothing sent.');
+            $this->lead_triggers();
             return self::SUCCESS;
         }
 
@@ -78,6 +79,13 @@ class SendVerificationReminders extends Command
             }, 'business_id');
 
         $this->info("Verification reminders sent: {$sent}, failed: {$failed}");
+        $this->lead_triggers();
         return self::SUCCESS;
+    }
+
+    // Lead trigger emails run last, so they can see today's reminders and invites and keep a quiet gap after them
+    private function lead_triggers(): void
+    {
+        $this->call('notifications:lead-triggers', ['--dry-run' => $this->option('dry-run')]);
     }
 }

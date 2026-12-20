@@ -101,6 +101,7 @@ class NotificationSender
             'BusinessEmail'     => (string) $business->business_email,
             'BusinessOwnerName' => $owner_name !== '' ? $owner_name : 'Business Owner',
             'LoginURL'          => config('services.wwd.business_login_url'),
+            'PlanURL'           => config('services.wwd.plan_url'),
             'ClaimURL'          => config('services.wwd.claim_url'),
             'UnsubscribeURL'    => !empty($business->business_id) ? self::unsubscribe_url($business->business_id) : '',
             'ListingURL'        => !empty($business->wwd_url) ? config('services.wwd.listing_url') . $business->wwd_url : (string) config('services.wwd.listing_url'),
