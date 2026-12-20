@@ -73,5 +73,9 @@ Mail security scanners and bots are not counted.
 | `featured_nudge` | WWD Admin (lead triggers) | Free owner logged in on 3+ days in the last 7 | BusinessOwnerName, BusinessName, PlanURL, UnsubscribeURL |
 | `listing_interest` | WWD Admin (lead triggers) | Unclaimed listing with 5+ views or a website/phone click in 7 days | BusinessName, Views, Clicks, Days, ClaimURL, ListingURL, UnsubscribeURL |
 | `monthly_performance` | WWD Admin (lead triggers) | Early each month, claimed Free owners with 10+ views last month | BusinessOwnerName, BusinessName, Month, Impressions, Views, WebsiteClicks, PhoneClicks, PlanURL, UnsubscribeURL |
+| `inquiry_received` | WWD Listing | Customer messaged a claimed business (Featured: always; Free: first 3 a month). Reply-To = customer | BusinessOwnerName, BusinessName, CustomerName, CustomerEmail, CustomerPhone, InquiryMessage, InboxURL, PlanNote |
+| `inquiry_locked` | WWD Listing | Free business past 3 messages this month (once a day) | BusinessOwnerName, BusinessName, CustomerFirstName, FreeLimit, InboxURL, PlanURL |
+| `inquiry_unclaimed` | WWD Listing | Customer messaged an unclaimed listing (once a day) | BusinessName, CustomerFirstName, ClaimURL, ListingURL |
+| `inquiry_copy` | WWD Listing | Copy to the customer, saying whether the business got it | CustomerName, BusinessName, InquiryMessage, DeliveryNote, ListingURL |
 
 The up-to-date list, with sample values, is always in WWD Admin → Email templates.

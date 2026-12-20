@@ -24,7 +24,8 @@ class BusinessActivity
             'logins' => 0, 'login_days' => 0, 'plan_views' => 0, 'pricing_views' => 0,
             'upgrade_clicks' => 0, 'checkout_cancels' => 0, 'last_upgrade_at' => null, 'last_upgrade_from' => null,
         ];
-        $tracking = ['owner' => self::has('business_owner_events'), 'visitors' => self::has('business_stats_daily')];
+        $tracking = ['owner' => self::has('business_owner_events'), 'visitors' => self::has('business_stats_daily'),
+            'messages' => self::has('business_inquiries')];
 
         if ($tracking['owner']) {
             $rows = DB::table('business_owner_events')
@@ -64,6 +65,17 @@ class BusinessActivity
             }
         }
 
+        // Customer messages ("Send a message" on WWD Listing); locked = over a Free business's monthly free messages
+        $messages = ['total' => 0, 'locked' => 0, 'recent' => collect()];
+        if ($tracking['messages']) {
+            $row = DB::table('business_inquiries')->where('business_id', $business_id)->where('created_at', '>=', $since)
+                ->selectRaw('COUNT(*) as total, SUM(is_locked) as locked')->first();
+            $messages['total'] = (int) ($row->total ?? 0);
+            $messages['locked'] = (int) ($row->locked ?? 0);
+            $messages['recent'] = DB::table('business_inquiries')->where('business_id', $business_id)
+                ->orderByDesc('created_at')->limit(3)->get(['name', 'email', 'message', 'is_locked', 'read_at', 'created_at']);
+        }
+
         $email = DB::table('notification_logs')->where('business_id', $business_id)->where('sent_at', '>=', $since)
             ->selectRaw("SUM(status = 'sent') as sent, SUM(clicked_at IS NOT NULL) as clicked")->first();
 
@@ -73,6 +85,7 @@ class BusinessActivity
             'last_login' => $user_id ? DB::table('users')->where('id', $user_id)->value('last_login_at') : null,
             'owner'      => $owner,
             'visitors'   => $visitors,
+            'messages'   => $messages,
             'email'      => ['sent' => (int) ($email->sent ?? 0), 'clicked' => (int) ($email->clicked ?? 0)],
         ];
     }

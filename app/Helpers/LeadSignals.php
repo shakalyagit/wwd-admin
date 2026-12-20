@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Lead rules shared by the Leads page and the daily trigger emails (notifications:lead-triggers).
  *
- * Sources: business_owner_events (WWD Business, UTC) and business_stats_daily (WWD Listing).
+ * Sources: business_owner_events (WWD Business, UTC), business_stats_daily and business_inquiries (WWD Listing:
+ * views/clicks and "Send a message"; locked = arrived after a Free business's monthly free messages).
  * "Paying" = Featured (businesses.business_status = 'P') or a PayPal subscription being activated, like WWD Business.
  */
 class LeadSignals
@@ -44,7 +45,8 @@ class LeadSignals
     public static function tracking_ready(): array
     {
         static $ready = null;
-        return $ready ??= ['owner' => Schema::hasTable('business_owner_events'), 'visitors' => Schema::hasTable('business_stats_daily')];
+        return $ready ??= ['owner' => Schema::hasTable('business_owner_events'), 'visitors' => Schema::hasTable('business_stats_daily'),
+            'inquiries' => Schema::hasTable('business_inquiries')];
     }
 
     /** Businesses that pay (Featured, or PayPal subscription being activated): never lead-emailed about upgrading. */
@@ -93,6 +95,20 @@ class LeadSignals
             ->keyBy('business_id');
     }
 
+    /** Customer messages per business since $since (all, locked, last one), keyed by business_id. */
+    public static function inquiry_stats(Carbon $since): Collection
+    {
+        if (!self::tracking_ready()['inquiries']) {
+            return collect();
+        }
+        return DB::table('business_inquiries')
+            ->where('created_at', '>=', $since)
+            ->groupBy('business_id')
+            ->selectRaw('business_id, COUNT(*) as messages, SUM(is_locked) as locked, MAX(created_at) as last_at')
+            ->get()
+            ->keyBy('business_id');
+    }
+
     /** Last time each trigger email was sent to each business: [business_id][type] => Carbon. */
     public static function last_trigger_emails(array $business_ids): array
     {
@@ -114,25 +130,33 @@ class LeadSignals
     }
 
     /**
-     * Leads for the admin page: hot (upgrade clicked or PayPal cancelled), warm (comes back often / looks at plans),
-     * interest (unclaimed listing that visitors look at). Each row has plain-English reasons.
+     * Leads for the admin page: hot (upgrade clicked, PayPal cancelled, or customer messages locked by the Free limit),
+     * warm (comes back often / looks at plans / gets messages), interest (unclaimed listing that visitors look at or
+     * message). Each row has plain-English reasons.
      */
     public static function leads(): Collection
     {
         $now = now();
         $owner = self::owner_stats($now->copy()->subDays(max(self::HOT_DAYS, self::WARM_DAYS)));
         $visitors = self::visitor_stats($now->copy()->subDays(self::INTEREST_PAGE_DAYS - 1), $now);
+        $messages = self::inquiry_stats($now->copy()->subDays(self::INTEREST_PAGE_DAYS));
         $paying = self::paying_ids()->flip();
+        $claimed = DB::table('businesses')->where('is_claimed', 1)
+            ->whereIn('business_id', $owner->keys()->merge($messages->keys())->unique())->pluck('business_id')->flip();
 
         $leads = collect();
-        foreach ($owner as $business_id => $o) {
-            if ($paying->has($business_id)) {
+        foreach ($owner->keys()->merge($messages->keys())->unique() as $business_id) {
+            if ($paying->has($business_id) || (!$owner->has($business_id) && !$claimed->has($business_id))) {
                 continue;
             }
+            $o = $owner->get($business_id);
+            $m = $messages->get($business_id);
             $v = $visitors->get($business_id);
             $reasons = [];
             $band = null;
-            if (($o->upgrade_clicks || $o->checkout_cancels) && $o->last_upgrade_at && Carbon::parse($o->last_upgrade_at)->gte($now->copy()->subDays(self::HOT_DAYS))) {
+            $recent_upgrade = $o && ($o->upgrade_clicks || $o->checkout_cancels) && $o->last_upgrade_at
+                && Carbon::parse($o->last_upgrade_at)->gte($now->copy()->subDays(self::HOT_DAYS));
+            if ($recent_upgrade) {
                 $band = 'hot';
                 if ($o->upgrade_clicks) {
                     $reasons[] = 'Clicked Upgrade ' . $o->upgrade_clicks . ' ' . \Illuminate\Support\Str::plural('time', $o->upgrade_clicks);
@@ -140,43 +164,61 @@ class LeadSignals
                 if ($o->checkout_cancels) {
                     $reasons[] = 'Cancelled at PayPal';
                 }
-            } elseif ($o->login_days >= self::WARM_LOGIN_DAYS || $o->plan_views >= self::WARM_PLAN_VIEWS) {
+            }
+            if ($m && $m->locked) {
+                $band = 'hot';
+                $reasons[] = $m->locked . ' customer ' . \Illuminate\Support\Str::plural('message', $m->locked) . ' locked (Free limit)';
+            }
+            if (!$band && (($o && ($o->login_days >= self::WARM_LOGIN_DAYS || $o->plan_views >= self::WARM_PLAN_VIEWS)) || ($m && $m->messages))) {
                 $band = 'warm';
             }
             if (!$band) {
                 continue;
             }
-            if ($o->login_days) {
+            if ($m && $m->messages > $m->locked) {
+                $reasons[] = ($m->messages - $m->locked) . ' customer ' . \Illuminate\Support\Str::plural('message', $m->messages - $m->locked);
+            }
+            if ($o && $o->login_days) {
                 $reasons[] = $o->logins . ' ' . \Illuminate\Support\Str::plural('login', $o->logins) . ' on ' . $o->login_days . ' ' . \Illuminate\Support\Str::plural('day', $o->login_days);
             }
-            if ($o->plan_views) {
+            if ($o && $o->plan_views) {
                 $reasons[] = 'Viewed plans ' . $o->plan_views . 'x';
             }
             if ($v && $v->views) {
                 $reasons[] = number_format($v->views) . ' profile views';
             }
+            $last = collect([$o->last_event_at ?? null, $m->last_at ?? null])->filter()->map(fn($t) => Carbon::parse($t))->max();
             $leads->push((object) [
                 'business_id' => (int) $business_id, 'band' => $band, 'reasons' => $reasons,
-                'last_activity' => Carbon::parse($o->last_event_at), 'views' => (int) ($v->views ?? 0), 'clicks' => (int) ($v->clicks ?? 0),
+                'last_activity' => $last, 'views' => (int) ($v->views ?? 0), 'clicks' => (int) ($v->clicks ?? 0),
             ]);
         }
 
-        // Unclaimed listings that visitors look at: a claim lead
+        // Unclaimed listings that visitors look at or message: a claim lead
         $unclaimed = DB::table('businesses')->where('is_claimed', 0)->where('is_admin_verified', 1)
-            ->whereIn('business_id', $visitors->keys())->pluck('business_id');
+            ->whereIn('business_id', $visitors->keys()->merge($messages->keys())->unique())->pluck('business_id');
         foreach ($unclaimed as $business_id) {
             $v = $visitors->get($business_id);
-            if ($v->views < self::INTEREST_MIN_VIEWS && $v->clicks < self::INTEREST_MIN_CLICKS) {
+            $m = $messages->get($business_id);
+            $views = (int) ($v->views ?? 0);
+            $clicks = (int) ($v->clicks ?? 0);
+            if (!$m && $views < self::INTEREST_MIN_VIEWS && $clicks < self::INTEREST_MIN_CLICKS) {
                 continue;
             }
-            $reasons = [number_format($v->views) . ' profile views'];
-            if ($v->clicks) {
-                $reasons[] = $v->clicks . ' website / phone ' . \Illuminate\Support\Str::plural('click', $v->clicks);
+            $reasons = [];
+            if ($m) {
+                $reasons[] = $m->messages . ' customer ' . \Illuminate\Support\Str::plural('message', $m->messages) . ' waiting';
+            }
+            if ($views) {
+                $reasons[] = number_format($views) . ' profile views';
+            }
+            if ($clicks) {
+                $reasons[] = $clicks . ' website / phone ' . \Illuminate\Support\Str::plural('click', $clicks);
             }
             $reasons[] = 'Not claimed yet';
             $leads->push((object) [
                 'business_id' => (int) $business_id, 'band' => 'interest', 'reasons' => $reasons,
-                'last_activity' => null, 'views' => (int) $v->views, 'clicks' => (int) $v->clicks,
+                'last_activity' => $m ? Carbon::parse($m->last_at) : null, 'views' => $views, 'clicks' => $clicks,
             ]);
         }
 

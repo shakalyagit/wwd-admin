@@ -11,9 +11,9 @@ use Illuminate\Support\Facades\DB;
 class LeadController extends Controller
 {
     public const BANDS = [
-        'hot'      => ['Hot', 'bi-fire', 'Clicked Upgrade or cancelled at PayPal in the last 14 days, and still on Free.'],
-        'warm'     => ['Warm', 'bi-thermometer-half', 'Logged in on 3+ days or looked at plans 2+ times in the last 14 days.'],
-        'interest' => ['Unclaimed interest', 'bi-eye', 'Not claimed yet, but visitors viewed or clicked the listing in the last 30 days.'],
+        'hot'      => ['Hot', 'bi-fire', 'Still on Free, and clicked Upgrade or cancelled at PayPal in the last 14 days, or had customer messages locked by the Free limit in the last 30.'],
+        'warm'     => ['Warm', 'bi-thermometer-half', 'Logged in on 3+ days or looked at plans 2+ times in the last 14 days, or got customer messages in the last 30.'],
+        'interest' => ['Unclaimed interest', 'bi-eye', 'Not claimed yet, but visitors viewed, clicked or messaged the listing in the last 30 days.'],
     ];
 
     public function leads(Request $request)

@@ -276,7 +276,9 @@
             $owner = $activity['owner'];
             $visitors = $activity['visitors'];
             $from_labels = ['header' => 'top bar "Go Featured"', 'menu' => 'account menu', 'dashboard' => 'dashboard', 'dashboard_tile' => 'dashboard plan tile',
-                'plan_top' => 'plan page', 'plan_card' => 'plan page', 'reviews_lock' => 'Reviews page', 'services_lock' => 'Services page', 'home' => 'home page', 'pricing' => 'pricing page'];
+                'plan_top' => 'plan page', 'plan_card' => 'plan page', 'reviews_lock' => 'Reviews page', 'services_lock' => 'Services page', 'home' => 'home page', 'pricing' => 'pricing page',
+                'inquiries' => 'Messages page', 'inquiries_lock' => 'locked message', 'email_inquiry' => 'locked-message email'];
+            $messages = $activity['messages'];
             $activity_rows = [
                 ['Owner', [
                     ['bi-box-arrow-in-right', 'Logins', $owner['logins'] ? $owner['logins'] . ' on ' . $owner['login_days'] . ' ' . Str::plural('day', $owner['login_days']) : '0', $owner['login_days'] >= 3],
@@ -290,6 +292,10 @@
                     ['bi-telephone', 'Phone / directions', $visitors['phone_clicks'] + $visitors['direction_clicks'], ($visitors['phone_clicks'] + $visitors['direction_clicks']) >= 3],
                     ['bi-list-ul', 'Shown in lists', number_format($visitors['impressions']), false],
                 ], $activity['tracking']['visitors']],
+                ['Customer messages', [
+                    ['bi-chat-left-text', 'Messages', $messages['total'], $messages['total'] > 0],
+                    ['bi-lock', 'Locked (Free limit)', $messages['locked'], $messages['locked'] > 0],
+                ], $activity['tracking']['messages']],
                 ['Emails', [
                     ['bi-envelope', 'Sent', $activity['email']['sent'], false],
                     ['bi-cursor', 'Button clicked', $activity['email']['clicked'], $activity['email']['clicked'] > 0],
@@ -323,6 +329,24 @@
                     </div>
                 </div>
                 @endforeach
+                @if ($messages['recent']->isNotEmpty())
+                <div class="activity-group">
+                    <div class="activity-title">Latest messages</div>
+                    @foreach ($messages['recent'] as $message)
+                    <div class="activity-message">
+                        <div class="d-flex justify-content-between gap-2">
+                            <span class="fw-semi-bold text-truncate">{{ $message->name }} <span class="text-600 fw-normal">&lt;{{ $message->email }}&gt;</span></span>
+                            <span class="text-600 text-nowrap">{{ \Illuminate\Support\Carbon::parse($message->created_at)->format('d M Y') }}</span>
+                        </div>
+                        <div class="text-700">{{ Str::limit($message->message, 140) }}</div>
+                        <div class="text-600">
+                            @if ($message->is_locked)<span class="badge badge-subtle-warning">Locked</span>@endif
+                            {{ $message->read_at ? 'Read by the owner' : 'Not read yet' }}
+                        </div>
+                    </div>
+                    @endforeach
+                </div>
+                @endif
                 <div class="small text-600 mt-2">
                     Last login: {{ $activity['last_login'] ? \Illuminate\Support\Carbon::parse($activity['last_login'])->format('d M Y, h:i A') : 'never' }}
                 </div>
