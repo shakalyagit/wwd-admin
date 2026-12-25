@@ -161,7 +161,7 @@ if (!function_exists('business_logo_thumb')) {
     }
 }
 
-// Shortest business description that counts (profile score and the "Ready for approval" rule)
+// Shortest business description that counts in the profile score (green band)
 if (!defined('BUSINESS_MIN_DESCRIPTION')) {
     define('BUSINESS_MIN_DESCRIPTION', 50);
 }
@@ -170,8 +170,8 @@ if (!function_exists('business_profile_score')) {
     /**
      * Profile completeness score (max 100) and colour band for a business.
      * $b needs: is_claimed, is_admin_verified, business_phone, business_desc and the social *_url fields.
-     * Green = owner verified + a business description (ready for admin approval), Yellow = verified without a
-     * description, Red = not verified. The logo adds to the score but isn't needed for approval.
+     * Green = owner verified + a business description, Yellow = verified without a description, Red = not verified.
+     * Green and yellow are both ready for admin approval (owner verified); the logo and description add to the score.
      * Admin approval is not part of the score.
      */
     function business_profile_score($b, $has_logo, $has_hours, $has_address)
@@ -209,7 +209,7 @@ if (!function_exists('profile_score_badge')) {
         $tooltip = collect($profile['items'])
             ->map(fn($item) => ($item[1] >= $item[2] ? '✓ ' : ($item[1] > 0 ? '◐ ' : '✗ ')) . $item[0] . ': ' . $item[1] . '/' . $item[2])
             ->join("\n");
-        $labels = ['green' => 'Verified + description, ready for approval', 'yellow' => 'Verified, description missing', 'red' => 'Not verified'];
+        $labels = ['green' => 'Verified + description, ready for approval', 'yellow' => 'Verified, ready for approval, description missing', 'red' => 'Not verified'];
 
         return '<span class="score-ring is-' . $profile['band'] . '" style="--score: ' . $profile['score'] . '" title="'
             . e('Profile score ' . $profile['score'] . '/100 · ' . $labels[$profile['band']] . "\n" . $tooltip) . '">'

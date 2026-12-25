@@ -291,8 +291,8 @@ class BusinessController extends Controller
             ->with('success', '"' . trim($business->business_name) . '" approved.');
     }
 
-    // Businesses that meet the approval rule (owner verified + a business description) and wait for an admin decision,
-    // oldest first. The logo isn't required: the public page shows the business's initials until one is uploaded.
+    // Businesses whose owner verified the website and that wait for an admin decision, oldest first. Logo and
+    // description aren't required: the list flags them, and the public page shows the business's initials.
     public function business_approval_queue()
     {
         $businesses = $this->ready_for_approval_query($this->business_list_query())
@@ -306,12 +306,11 @@ class BusinessController extends Controller
         return view('business.approval_queue', compact('businesses', 'owners'));
     }
 
-    // Owner verified (site verified by email code) + a business description + not approved or rejected yet
+    // Owner verified (site verified by email code) + not approved or rejected yet
     private function ready_for_approval_query($query)
     {
         return $query->where('businesses.is_claimed', 1)
-            ->where('businesses.is_admin_verified', 0)
-            ->whereRaw("CHAR_LENGTH(TRIM(COALESCE(businesses.business_desc, ''))) >= ?", [BUSINESS_MIN_DESCRIPTION]);
+            ->where('businesses.is_admin_verified', 0);
     }
 
     public function business_reject(Request $request, Business $business)

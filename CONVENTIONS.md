@@ -61,7 +61,7 @@ Admin panel for **World Web Directory (WWD)**, a business listing directory. Adm
 - `{{UnsubscribeURL}}` (every business email) is a signed public link (`email_unsubscribe`): GET shows a confirm button, POST sets `notifications_paused`.
 
 ## Profile score
-- `business_profile_score($business, $has_logo, $has_hours, $has_address)` in `CommonHelper.php` is the single source of the 100-point score + colour band (green = submitted + owner verified + logo uploaded, i.e. ready for admin approval; yellow = verified, no logo; red = not verified). Admin approval is not scored; `profile_score_badge()` renders the circle. The list's SQL band filter in `business_list_filter` must match it.
+- `business_profile_score($business, $has_logo, $has_hours, $has_address)` in `CommonHelper.php` is the single source of the 100-point score + colour band (green = owner verified + description of `BUSINESS_MIN_DESCRIPTION`+ characters; yellow = verified, no description; red = not verified). **Ready for approval** (`ready_for_approval_query`, the approval queue tab) = owner verified and not yet approved or rejected; logo and description are flagged in the list, not required. Admin approval is not scored; `profile_score_badge()` renders the circle. The list's SQL band filter in `business_list_filter` must match it.
 
 ## Lead signals (activity tracking)
 - `business_owner_events` (shared, written by WWD Business's `OwnerActivity` helper): `login`, `plan_view`, `pricing_view`, `upgrade_click`, `checkout_cancel`; `source` = the `?from=` tag of the button (e.g. `header`, `reviews_lock`). Times are **UTC** (WWD Business itself runs on Asia/Kolkata). Plan and upgrade events are only recorded for owners who aren't Featured.
