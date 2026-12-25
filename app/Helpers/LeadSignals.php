@@ -38,9 +38,10 @@ class LeadSignals
     // Leads page bands
     public const HOT_DAYS = 14;               // upgrade click or PayPal cancel within these days
     public const WARM_DAYS = 14;
-    public const WARM_LOGIN_DAYS = 3;
-    public const WARM_PLAN_VIEWS = 2;
+    public const WARM_LOGIN_DAYS = 2;         // page only: kept low while traffic is small (emails use their own thresholds)
+    public const WARM_PLAN_VIEWS = 1;
     public const INTEREST_PAGE_DAYS = 30;
+    public const INTEREST_PAGE_MIN_VIEWS = 3; // unclaimed listing on the page: views in 30 days, or INTEREST_MIN_CLICKS clicks
 
     public static function tracking_ready(): array
     {
@@ -202,7 +203,7 @@ class LeadSignals
             $m = $messages->get($business_id);
             $views = (int) ($v->views ?? 0);
             $clicks = (int) ($v->clicks ?? 0);
-            if (!$m && $views < self::INTEREST_MIN_VIEWS && $clicks < self::INTEREST_MIN_CLICKS) {
+            if (!$m && $views < self::INTEREST_PAGE_MIN_VIEWS && $clicks < self::INTEREST_MIN_CLICKS) {
                 continue;
             }
             $reasons = [];

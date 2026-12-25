@@ -12,8 +12,8 @@ class LeadController extends Controller
 {
     public const BANDS = [
         'hot'      => ['Hot', 'bi-fire', 'Still on Free, and clicked Upgrade or cancelled at PayPal in the last 14 days, or had customer messages locked by the Free limit in the last 30.'],
-        'warm'     => ['Warm', 'bi-thermometer-half', 'Logged in on 3+ days or looked at plans 2+ times in the last 14 days, or got customer messages in the last 30.'],
-        'interest' => ['Unclaimed interest', 'bi-eye', 'Not claimed yet, but visitors viewed, clicked or messaged the listing in the last 30 days.'],
+        'warm'     => ['Warm', 'bi-thermometer-half', 'Logged in on 2+ days or looked at plans in the last 14 days, or got customer messages in the last 30.'],
+        'interest' => ['Unclaimed interest', 'bi-eye', 'Not claimed yet, but visitors viewed it 3+ times, clicked or messaged the listing in the last 30 days.'],
     ];
 
     public function leads(Request $request)
