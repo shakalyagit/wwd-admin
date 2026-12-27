@@ -70,6 +70,10 @@ class InsightContent
         if (self::$purifier) {
             return self::$purifier;
         }
+        // Production has no Composer: if vendor/composer doesn't know HTMLPurifier, load the uploaded copy directly
+        if (!class_exists(HTMLPurifier::class)) {
+            require_once base_path('vendor/ezyang/htmlpurifier/library/HTMLPurifier.auto.php');
+        }
         $config = HTMLPurifier_Config::createDefault();
         $config->set('Core.Encoding', 'UTF-8');
         $config->set('Cache.DefinitionImpl', null);
